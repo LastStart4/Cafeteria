@@ -40,11 +40,24 @@
 
 * {
     box-sizing: border-box;
-    scrollbar-width: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ui-border-strong) transparent;
 }
 
 *::-webkit-scrollbar {
-    display: none;
+    width: 8px;
+    height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 20px;
+    background: var(--ui-border-strong);
+    background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
 }
 
 body {
@@ -81,6 +94,13 @@ input:focus-visible {
     overflow: hidden;
     background: var(--ui-bg);
     box-shadow: 0 0 60px rgb(0 0 0 / 22%);
+}
+
+.app-content {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
 }
 
 .eyebrow {
@@ -349,11 +369,6 @@ input:focus-visible {
 }
 
 .account-content > .action-button {
-    margin-top: auto;
-    padding-top: 24px;
-}
-
-.account-content > .action-button.action-primary {
     margin-top: 24px;
 }
 
@@ -572,7 +587,7 @@ input:focus-visible {
 .product-image {
     position: relative;
     display: block;
-    height: 110px;
+    aspect-ratio: 3 / 2;
     overflow: hidden;
     background: var(--ui-surface-muted);
 }
@@ -1338,7 +1353,6 @@ input:focus-visible {
     display: grid;
     grid-template-columns: 36px minmax(0, 1fr);
     gap: 14px;
-    min-height: 80px;
 }
 
 .tracking-step:not(:last-child)::after {
@@ -1603,6 +1617,12 @@ input:focus-visible {
     font-weight: 700;
 }
 
+.mini-progress span.current {
+    border-color: var(--ui-accent);
+    color: var(--ui-warning-text);
+    font-weight: 700;
+}
+
 .history-detail .cancelled-note {
     margin-top: 10px;
     padding: 6px 9px;
@@ -1658,13 +1678,13 @@ input:focus-visible {
 }
 
 .toast {
-    position: fixed;
+    position: absolute;
     z-index: 50;
     top: max(18px, env(safe-area-inset-top));
     left: 50%;
     display: flex;
     width: max-content;
-    max-width: min(340px, calc(100vw - 40px));
+    max-width: min(340px, calc(100% - 40px));
     align-items: center;
     padding: 11px 15px;
     transform: translate(-50%, -10px);
@@ -1744,10 +1764,6 @@ input:focus-visible {
         grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 
-    .product-image {
-        height: 140px;
-    }
-
     .tracking-content {
         grid-template-columns: minmax(280px, 0.9fr) minmax(320px, 1.1fr);
         align-items: start;
@@ -1756,7 +1772,7 @@ input:focus-visible {
 
 @media (min-width: 1040px) {
     .app-shell {
-        max-width: 1180px;
+        max-width: 960px;
     }
 
     .product-grid {
@@ -1816,5 +1832,9 @@ input:focus-visible {
         animation-duration: 1ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 1ms !important;
+    }
+
+    .screen-enter {
+        animation: none !important;
     }
 }

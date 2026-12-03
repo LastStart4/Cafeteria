@@ -45,6 +45,7 @@ const state = {
     expandedOrder: null,
     showCancelDialog: false,
     showDiscardDialog: false,
+    showEmptyDraftDialog: false,
     dialogReturnAction: null
 };
 
@@ -297,6 +298,7 @@ function renderModify(animate = false) {
                 ${primaryButton("Volver al pedido", "back-to-cart", { secondary: true })}
             </footer>
             ${state.showDiscardDialog ? renderDiscardDialog() : ""}
+            ${state.showEmptyDraftDialog ? renderEmptyDraftDialog() : ""}
         </section>`;
 }
 
@@ -309,6 +311,20 @@ function renderDiscardDialog() {
                 <div class="dialog-actions">
                     ${primaryButton("Continuar editando", "continue-editing")}
                     ${primaryButton("Descartar cambios", "discard-changes", { secondary: true })}
+                </div>
+            </section>
+        </div>`;
+}
+
+function renderEmptyDraftDialog() {
+    return `
+        <div class="dialog-backdrop" data-action="dismiss-empty-draft-dialog">
+            <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="empty-draft-title" aria-describedby="empty-draft-description">
+                <h2 id="empty-draft-title">El pedido quedará vacío</h2>
+                <p id="empty-draft-description">Puedes seguir editando o guardar los cambios y volver a agregar productos desde el menú.</p>
+                <div class="dialog-actions">
+                    ${primaryButton("Seguir editando", "keep-empty-draft")}
+                    ${primaryButton("Guardar pedido vacío", "confirm-empty-save", { secondary: true, extraClass: "danger-button" })}
                 </div>
             </section>
         </div>`;
@@ -467,7 +483,11 @@ function renderHistoryOrder(order) {
                 ${order.items.map(item => `<p>• ${item.quantity > 1 ? `${item.quantity} × ` : ""}${getProduct(item.id).name}</p>`).join("")}
                 ${order.isConfirmed && order.step === pickupReadyStep ? `<p class="pickup-history">Código de retiro: ${pickupCode(order.number)}</p>` : ""}
                 <h3>Progreso</h3>
-                <div class="mini-progress">${trackingSteps.map((step, index) => `<span class="${order.status !== "Cancelado" && index <= order.step ? "done" : ""}">${step.split(" ")[0]}</span>`).join("")}</div>
+                <div class="mini-progress">${trackingSteps.map((step, index) => {
+                    const isCurrent = order.status !== "Cancelado" && index === order.step;
+                    const progressClass = order.status === "Cancelado" ? "" : index < order.step ? "done" : isCurrent ? "current" : "";
+                    return `<span class="${progressClass}" ${isCurrent ? 'aria-current="step"' : ""}>${step.split(" ")[0]}</span>`;
+                }).join("")}</div>
                 ${order.status === "Cancelado" ? '<p class="cancelled-note">✕ Pedido cancelado</p>' : ""}
                 ${order.isConfirmed && !["Entregado", "Cancelado"].includes(order.status) ? `<button class="text-button" type="button" data-action="open-tracking" data-id="${order.number}">Ver seguimiento</button>` : ""}
             </div>` : ""}
@@ -524,6 +544,16 @@ function addToCart() {
     renderMenu();
     if (variant === "B") showToast(`✓ ${product.name} agregado al carrito`);
     else showToast("Producto agregado al carrito");
+}
+
+function saveModifications() {
+    const savedEmptyOrder = state.draftCart.length === 0;
+    state.cart = state.draftCart.filter(item => item.quantity > 0);
+    state.draftCart = [];
+    state.showDiscardDialog = false;
+    state.showEmptyDraftDialog = false;
+    navigateTo("cart");
+    showToast(savedEmptyOrder ? "El pedido quedó vacío" : "Cambios guardados en el pedido");
 }
 
 function createOrderNumber() {
@@ -690,11 +720,29 @@ app.addEventListener("click", event => {
             }
             break;
         case "save-modifications":
-            state.cart = state.draftCart.filter(item => item.quantity > 0);
-            state.draftCart = [];
-            state.showDiscardDialog = false;
-            navigateTo("cart");
-            showToast("Cambios guardados en el pedido");
+            if (!state.draftCart.length) {
+                state.dialogReturnAction = null;
+                state.showEmptyDraftDialog = true;
+                renderModify();
+                focusDialog();
+            } else {
+                saveModifications();
+            }
+            break;
+        case "keep-empty-draft":
+            state.showEmptyDraftDialog = false;
+            renderModify();
+            restoreDialogFocus("save-modifications");
+            break;
+        case "confirm-empty-save":
+            saveModifications();
+            break;
+        case "dismiss-empty-draft-dialog":
+            if (event.target === button) {
+                state.showEmptyDraftDialog = false;
+                renderModify();
+                restoreDialogFocus("save-modifications");
+            }
             break;
         case "cancel":
             state.dialogReturnAction = action;
@@ -769,7 +817,11 @@ document.addEventListener("keydown", event => {
     }
 
     if (event.key === "Escape") {
-        if (state.showDiscardDialog) {
+        if (state.showEmptyDraftDialog) {
+            state.showEmptyDraftDialog = false;
+            renderModify();
+            restoreDialogFocus("save-modifications");
+        } else if (state.showDiscardDialog) {
             state.showDiscardDialog = false;
             renderModify();
             restoreDialogFocus();
