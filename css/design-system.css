@@ -388,6 +388,23 @@ body {
     align-items: stretch;
 }
 
+.ds-menu-hero-card {
+    grid-column: 1 / -1;
+}
+
+.ds-menu-hero-preview {
+    min-height: 220px;
+    padding: 30px;
+}
+
+.ds-menu-hero-preview .menu-heading {
+    margin-bottom: 18px;
+}
+
+.ds-menu-hero-preview .search-box {
+    max-width: 440px;
+}
+
 .ds-surface-card {
     overflow: hidden;
 }

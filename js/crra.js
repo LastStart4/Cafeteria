@@ -107,9 +107,13 @@ function screenHeader(title, subtitle, backAction = "back") {
         </header>`;
 }
 
-function renderAccount() {
+function screenClass(name, animate) {
+    return `${name}${animate ? " screen-enter" : ""}`;
+}
+
+function renderAccount(animate = false) {
     app.innerHTML = `
-        <section class="account-screen">
+        <section class="${screenClass("account-screen", animate)}">
             <header class="account-hero">
                 <p class="eyebrow">Cafetería Universitaria</p>
                 <h1>Tu cuenta, tu pedido</h1>
@@ -145,7 +149,7 @@ function renderAccount() {
         </section>`;
 }
 
-function renderMenu() {
+function renderMenu(animate = false) {
     const shown = products.filter(product =>
         (state.category === "Todos" || product.category === state.category) &&
         product.name.toLocaleLowerCase("es").includes(state.search.toLocaleLowerCase("es"))
@@ -153,12 +157,13 @@ function renderMenu() {
     const items = cartCount(state.cart);
 
     app.innerHTML = `
-        <section class="menu-screen">
+        <section class="${screenClass("menu-screen", animate)}">
             <header class="menu-hero">
                 <div class="menu-heading">
                     <div>
-                        <p class="eyebrow">Bienvenido a</p>
+                        <p class="eyebrow">Cafetería universitaria</p>
                         <h1 tabindex="-1">Cafetería</h1>
+                        <p class="menu-tagline">Tu pausa favorita del campus.</p>
                     </div>
                     <nav class="menu-icons" aria-label="Navegación">
                         <button type="button" data-action="account" aria-label="Abrir mi cuenta">${icon("user")}</button>
@@ -197,7 +202,7 @@ function renderProductCard(product) {
         </button>`;
 }
 
-function renderDetail() {
+function renderDetail(animate = false) {
     const product = getProduct(state.productId);
     if (!product) {
         state.screen = "menu";
@@ -211,7 +216,7 @@ function renderDetail() {
     const quantity = Math.min(state.detailQuantity, Math.max(1, maxAvailable));
 
     app.innerHTML = `
-        <section class="detail-screen">
+        <section class="${screenClass("detail-screen", animate)}">
             <div class="detail-hero">
                 <img src="${product.image}" alt="${product.name}" onerror="this.style.display='none'">
                 <div class="detail-overlay"></div>
@@ -246,10 +251,10 @@ function renderQuantityPicker(quantity, max, action, id = "") {
         </div>`;
 }
 
-function renderCart() {
+function renderCart(animate = false) {
     const total = cartTotal(state.cart);
     app.innerHTML = `
-        <section class="standard-screen">
+        <section class="${screenClass("standard-screen", animate)}">
             ${screenHeader("Mi Pedido", "Resumen", "menu")}
             <div class="scroll-content">
                 ${state.cart.length ? `<div class="cart-items">${state.cart.map(item => renderCartItem(item, false)).join("")}</div>` : '<div class="empty-state">🛒<p>Tu pedido está vacío</p><p>Agrega productos desde el menú para comenzar.</p></div>'}
@@ -278,17 +283,17 @@ function renderCartItem(item, editing) {
         </article>`;
 }
 
-function renderModify() {
+function renderModify(animate = false) {
     const total = cartTotal(state.draftCart);
     app.innerHTML = `
-        <section class="standard-screen">
+        <section class="${screenClass("standard-screen", animate)}">
             ${screenHeader("Modificar Pedido", "Editar", "modify-back")}
             <div class="scroll-content">
                 ${state.draftCart.length ? `<div class="modify-items">${state.draftCart.map(item => renderCartItem(item, true)).join("")}</div>` : '<div class="empty-state">🗑️<p>No quedan productos en el pedido</p></div>'}
                 ${state.draftCart.length ? `<section class="total-card"><span>Nuevo total</span><strong>${money(total)}</strong></section>` : ""}
             </div>
             <footer class="screen-actions">
-                ${primaryButton("Guardar cambios", "save-modifications", { disabled: !state.draftCart.length })}
+                ${primaryButton("Guardar cambios", "save-modifications")}
                 ${primaryButton("Volver al pedido", "back-to-cart", { secondary: true })}
             </footer>
             ${state.showDiscardDialog ? renderDiscardDialog() : ""}
@@ -323,10 +328,10 @@ function renderCancelDialog() {
         </div>`;
 }
 
-function renderConfirmation() {
+function renderConfirmation(animate = false) {
     const order = currentOrder();
     app.innerHTML = `
-        <section class="confirmation-screen">
+        <section class="${screenClass("confirmation-screen", animate)}">
             <header class="confirmation-brand">Cafetería</header>
             <div class="confirmation-content">
                 <div class="confirmation-check">${icon("check", 28)}</div>
@@ -366,7 +371,7 @@ function pickupCode(number) {
     return `${letters[seed % letters.length]}${(seed * 7) % 10}${letters[(seed + 5) % letters.length]}${(seed * 3) % 10}${letters[(seed + 11) % letters.length]}${(seed * 9) % 10}`;
 }
 
-function renderTracking() {
+function renderTracking(animate = false) {
     const order = currentOrder();
     if (!order) {
         state.screen = "menu";
@@ -374,7 +379,7 @@ function renderTracking() {
         return;
     }
     app.innerHTML = `
-        <section class="standard-screen tracking-screen">
+        <section class="${screenClass("standard-screen tracking-screen", animate)}">
             ${screenHeader("Seguimiento del Pedido", `Pedido #${order.number}`, "reset")}
             <div class="tracking-progress">
                 <p>Simulación del prototipo: los estados avanzan manualmente y no representan seguimiento en tiempo real.</p>
@@ -430,13 +435,13 @@ function renderPickupCard(order) {
         </section>`;
 }
 
-function renderHistory() {
+function renderHistory(animate = false) {
     const orders = [
         ...state.confirmedOrders.map(order => ({ ...order, isActive: order.number === state.orderNumber, isConfirmed: true })),
         ...historyOrders.map(order => ({ ...order, isActive: false }))
     ];
     app.innerHTML = `
-        <section class="standard-screen">
+        <section class="${screenClass("standard-screen", animate)}">
             ${screenHeader("Historial de Pedidos", "Mis pedidos", "menu")}
             <div class="scroll-content history-list">
                 ${orders.map(renderHistoryOrder).join("")}
@@ -469,24 +474,24 @@ function renderHistoryOrder(order) {
         </article>`;
 }
 
-function render() {
+function render(animate = false) {
     switch (state.screen) {
-        case "account": renderAccount(); break;
-        case "menu": renderMenu(); break;
-        case "detail": renderDetail(); break;
-        case "cart": renderCart(); break;
-        case "modify": renderModify(); break;
-        case "confirmation": renderConfirmation(); break;
-        case "tracking": renderTracking(); break;
-        case "history": renderHistory(); break;
-        default: state.screen = "account"; renderAccount();
+        case "account": renderAccount(animate); break;
+        case "menu": renderMenu(animate); break;
+        case "detail": renderDetail(animate); break;
+        case "cart": renderCart(animate); break;
+        case "modify": renderModify(animate); break;
+        case "confirmation": renderConfirmation(animate); break;
+        case "tracking": renderTracking(animate); break;
+        case "history": renderHistory(animate); break;
+        default: state.screen = "account"; renderAccount(animate);
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function navigateTo(screen) {
     state.screen = screen;
-    render();
+    render(true);
 }
 
 function focusDialog() {
@@ -776,4 +781,4 @@ document.addEventListener("keydown", event => {
     }
 });
 
-render();
+render(true);

@@ -102,6 +102,9 @@ input:focus-visible {
     min-height: 100dvh;
     flex-direction: column;
     background: var(--ui-bg);
+}
+
+.screen-enter {
     animation: screen-enter 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
@@ -364,10 +367,36 @@ input:focus-visible {
 }
 
 .menu-hero {
+    position: relative;
+    isolation: isolate;
     flex-shrink: 0;
     padding: 40px 20px 22px;
+    overflow: hidden;
     color: white;
-    background: var(--ui-primary);
+    background-color: var(--ui-primary);
+    background-image:
+        radial-gradient(ellipse at 88% 12%, rgb(217 119 6 / 24%), transparent 34%),
+        linear-gradient(125deg, var(--ui-primary-hover), var(--ui-primary) 68%);
+}
+
+.menu-hero::after {
+    position: absolute;
+    z-index: 0;
+    top: -178px;
+    right: -62px;
+    width: 270px;
+    height: 270px;
+    border: 1px solid rgb(255 255 255 / 14%);
+    border-radius: 50%;
+    box-shadow: 0 0 0 16px rgb(255 255 255 / 4%), 0 0 0 34px rgb(255 255 255 / 3%);
+    content: "";
+    pointer-events: none;
+}
+
+.menu-heading,
+.search-box {
+    position: relative;
+    z-index: 1;
 }
 
 .menu-heading {
@@ -379,16 +408,23 @@ input:focus-visible {
 }
 
 .menu-heading .eyebrow {
-    margin-bottom: 4px;
-    color: rgb(255 255 255 / 55%);
+    margin-bottom: 6px;
+    color: rgb(255 255 255 / 72%);
 }
 
 .menu-heading h1 {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 28px;
+    font-size: 32px;
     font-weight: 400;
     line-height: 1.1;
+}
+
+.menu-tagline {
+    margin: 7px 0 0;
+    color: rgb(255 255 255 / 82%);
+    font-size: 13px;
+    line-height: 1.4;
 }
 
 .menu-icons {
@@ -446,10 +482,11 @@ input:focus-visible {
     align-items: center;
     gap: 12px;
     padding: 0 14px;
-    border: 1.5px solid rgb(255 255 255 / 20%);
+    border: 1px solid rgb(255 255 255 / 70%);
     border-radius: 14px;
-    color: rgb(255 255 255 / 60%);
-    background: rgb(255 255 255 / 12%);
+    color: var(--ui-text-muted);
+    background: var(--ui-bg);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 12%);
 }
 
 .search-box input {
@@ -458,13 +495,13 @@ input:focus-visible {
     padding: 12px 0;
     border: 0;
     outline: 0;
-    color: white;
+    color: var(--ui-text);
     background: transparent;
     font-size: 14px;
 }
 
 .search-box input::placeholder {
-    color: rgb(255 255 255 / 62%);
+    color: var(--ui-text-muted);
 }
 
 .menu-categories {
