@@ -16,14 +16,14 @@ const universityUser = {
 };
 
 const historyOrders = [
-    { number: "00118", date: "24 sep 2026", items: [{ id: 1, quantity: 1 }, { id: 4, quantity: 1 }], total: 13, status: "Entregado", step: 4 },
-    { number: "00112", date: "23 sep 2026", items: [{ id: 2, quantity: 1 }, { id: 6, quantity: 1 }], total: 12, status: "Entregado", step: 4 },
+    { number: "00118", date: "24 sep 2026", items: [{ id: 1, quantity: 1 }, { id: 4, quantity: 1 }], total: 13, status: "Entregado", step: 3 },
+    { number: "00112", date: "23 sep 2026", items: [{ id: 2, quantity: 1 }, { id: 6, quantity: 1 }], total: 12, status: "Entregado", step: 3 },
     { number: "00098", date: "22 sep 2026", items: [{ id: 3, quantity: 1 }, { id: 5, quantity: 1 }], total: 7.5, status: "Cancelado", step: 0 },
-    { number: "00087", date: "20 sep 2026", items: [{ id: 1, quantity: 1 }, { id: 7, quantity: 1 }, { id: 4, quantity: 1 }], total: 20, status: "Entregado", step: 4 }
+    { number: "00087", date: "20 sep 2026", items: [{ id: 1, quantity: 1 }, { id: 7, quantity: 1 }, { id: 4, quantity: 1 }], total: 20, status: "Entregado", step: 3 }
 ];
 
 const categories = ["Todos", "Bebidas", "Snacks", "Postres"];
-const trackingSteps = ["Pedido recibido", "Confirmado", "En preparación", "Listo", "Entregado"];
+const trackingSteps = ["Pedido recibido", "En preparación", "Listo para recoger", "Entregado"];
 const app = document.getElementById("app");
 const toast = document.getElementById("toast");
 const state = {
@@ -38,11 +38,12 @@ const state = {
     cart: [],
     draftCart: [],
     orderNumber: "",
-    trackingStep: 2,
+    trackingStep: 1,
     confirmedOrders: [],
     confirming: false,
     expandedOrder: null,
-    showStatus: false
+    showStatus: false,
+    showCancelDialog: false
 };
 
 const money = amount => `S/ ${amount.toFixed(2)}`;
@@ -246,7 +247,7 @@ function renderCart() {
         <section class="standard-screen">
             ${screenHeader("Mi Pedido", "Resumen", "menu")}
             <div class="scroll-content">
-                ${state.cart.length ? `<div class="cart-items">${state.cart.map(item => renderCartItem(item, false)).join("")}</div>` : '<div class="empty-state">🛒<p>Tu pedido está vacío</p></div>'}
+                ${state.cart.length ? `<div class="cart-items">${state.cart.map(item => renderCartItem(item, false)).join("")}</div>` : '<div class="empty-state">🛒<p>Tu pedido está vacío</p><p>Agrega productos desde el menú para comenzar.</p></div>'}
                 ${state.cart.length ? `<section class="total-card"><div><span>Total del pedido</span><small>${cartCount(state.cart)} producto(s)</small></div><strong>${money(total)}</strong></section>` : ""}
             </div>
             <footer class="screen-actions">
@@ -254,6 +255,7 @@ function renderCart() {
                 ${primaryButton("Confirmar pedido", "confirm", { disabled: !state.cart.length, loading: state.confirming, secondary: state.confirming })}
                 ${state.cart.length ? primaryButton("Cancelar pedido", "cancel", { secondary: true, disabled: state.confirming, extraClass: "ghost-button" }) : ""}
             </footer>
+            ${state.showCancelDialog ? renderCancelDialog() : ""}
         </section>`;
 }
 
@@ -302,6 +304,20 @@ function renderDiscardDialog() {
         </div>`;
 }
 
+function renderCancelDialog() {
+    return `
+        <div class="dialog-backdrop" data-action="dismiss-cancel-dialog">
+            <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="cancel-dialog-title">
+                <h2 id="cancel-dialog-title">¿Cancelar el pedido?</h2>
+                <p>Se eliminarán los productos de tu carrito. Esta acción no se puede deshacer.</p>
+                <div class="dialog-actions">
+                    ${primaryButton("Seguir con mi pedido", "keep-order")}
+                    ${primaryButton("Sí, cancelar pedido", "confirm-cancel", { secondary: true, extraClass: "danger-button" })}
+                </div>
+            </section>
+        </div>`;
+}
+
 function renderConfirmation() {
     const order = currentOrder();
     app.innerHTML = `
@@ -316,6 +332,10 @@ function renderConfirmation() {
                     ${detailRow("Número de pedido", `#${state.orderNumber}`)}
                     ${detailRow("Estudiante", universityUser.name)}
                     ${detailRow("Código universitario", universityUser.code)}
+                    <div class="confirmed-items">
+                        <h3>Productos del pedido</h3>
+                        ${order.items.map(item => `<div><span>${getProduct(item.id).name} × ${item.quantity}</span><strong>${money(getProduct(item.id).price * item.quantity)}</strong></div>`).join("")}
+                    </div>
                     ${detailRow("Total", money(order.total), "total")}
                     ${detailRow("Estado", `<span class="status-badge status-preparing">◷ En preparación</span>`, "state")}
                 </section>
@@ -353,8 +373,8 @@ function renderTracking() {
             ${screenHeader("Seguimiento del Pedido", `Pedido #${order.number}`, "reset")}
             <div class="tracking-progress">
                 <p>Simulación del prototipo: los estados avanzan manualmente y no representan seguimiento en tiempo real.</p>
-                <div class="progress-track">${trackingSteps.map((step, index) => `<span class="${index <= order.step ? "complete" : ""} ${index === order.step ? "current" : ""}" title="${step}"></span>`).join("")}</div>
-                <div class="progress-labels"><span>Inicio</span><strong>${trackingSteps[order.step]}</strong><span>Entregado</span></div>
+                <div class="progress-track" role="img" aria-label="Progreso: ${trackingSteps[order.step]}">${trackingSteps.map((step, index) => `<span class="${index <= order.step ? "complete" : ""} ${index === order.step ? "current" : ""}" title="${step}" ${index === order.step ? 'aria-current="step"' : ""}></span>`).join("")}</div>
+                <div class="progress-labels"><span>Pedido recibido</span><strong>${trackingSteps[order.step]}</strong><span>Entregado</span></div>
             </div>
             <div class="scroll-content tracking-content">
                 <div class="tracking-list">
@@ -363,8 +383,8 @@ function renderTracking() {
                 ${order.step >= 3 ? renderPickupCard(order) : ""}
             </div>
             <footer class="screen-actions">
-                ${order.step < 4
-                    ? primaryButton(order.step === 2 ? "Simular: pedido listo" : "Simular: pedido retirado", "advance-tracking")
+                ${order.step < trackingSteps.length - 1
+                    ? primaryButton(order.step === 1 ? "Simular: pedido listo" : "Simular: pedido retirado", "advance-tracking")
                     : primaryButton("Ver historial de pedidos", "history")}
                 ${primaryButton("Volver al menú", "reset", { secondary: true })}
             </footer>
@@ -374,12 +394,11 @@ function renderTracking() {
 function renderTrackingStep(step, index, currentStep) {
     const done = index < currentStep;
     const current = index === currentStep;
-    const icons = ["▤", "✓", "♨", "♧", "★"];
+    const icons = ["▤", "♨", "✓", "★"];
     const descriptions = [
         "Orden registrada en el sistema",
-        "Estado de confirmación simulado",
         "Preparación representada en el prototipo",
-        "Estado de retiro simulado",
+        "Pedido listo para recoger",
         "Fin de la simulación del pedido"
     ];
     return `
@@ -415,6 +434,7 @@ function renderHistory() {
     app.innerHTML = `
         <section class="standard-screen">
             ${screenHeader("Historial de Pedidos", "Mis pedidos", "menu")}
+            <p class="demo-history-note">Historial de demostración: los pedidos anteriores y sus estados son simulados.</p>
             <div class="scroll-content history-list">
                 ${orders.map(renderHistoryOrder).join("")}
             </div>
@@ -423,7 +443,7 @@ function renderHistory() {
 
 function renderHistoryOrder(order) {
     const expanded = state.expandedOrder === order.number;
-    const statusClass = order.status === "Cancelado" ? "status-cancelled" : order.status === "En preparación" ? "status-preparing" : "status-done";
+    const statusClass = order.status === "Cancelado" ? "status-cancelled" : order.status === "En preparación" ? "status-preparing" : order.status === "Listo para recoger" ? "status-ready" : "status-done";
     const itemNames = order.items.map(item => `${item.quantity > 1 ? `${item.quantity} × ` : ""}${getProduct(item.id).name}`);
     const preview = itemNames.slice(0, 2).join(", ");
     const summary = `${preview}${itemNames.length > 2 ? ` +${itemNames.length - 2} más` : ""}`;
@@ -481,11 +501,8 @@ function addToCart() {
     const variant = state.feedbackVariant;
     state.screen = "menu";
     renderMenu();
-    if (variant === "B") showToast(`✓ ${product.shortName} agregado al carrito`);
+    if (variant === "B") showToast(`✓ ${product.name} agregado al carrito`);
     else showToast("Producto agregado al carrito");
-    window.setTimeout(() => {
-        if (state.screen === "menu") navigateTo("cart");
-    }, 650);
 }
 
 function createOrderNumber() {
@@ -507,12 +524,12 @@ function confirmOrder() {
             items: state.cart.map(item => ({ ...item })),
             total: cartTotal(state.cart),
             status: "En preparación",
-            step: 2,
+            step: 1,
             isActive: true
         };
         state.confirmedOrders.unshift(order);
         state.orderNumber = order.number;
-        state.trackingStep = 2;
+        state.trackingStep = 1;
         state.cart = [];
         state.confirming = false;
         navigateTo("confirmation");
@@ -530,7 +547,7 @@ function updateOrderStep() {
     if (!order) return;
     const next = Math.min(4, order.step + 1);
     order.step = next;
-    order.status = next >= 4 ? "Entregado" : next === 3 ? "Listo" : "En preparación";
+    order.status = next >= 3 ? "Entregado" : next === 2 ? "Listo para recoger" : "En preparación";
     state.trackingStep = next;
     renderTracking();
 }
@@ -656,9 +673,25 @@ app.addEventListener("click", event => {
             showToast("Cambios guardados en el pedido");
             break;
         case "cancel":
+            state.showCancelDialog = true;
+            renderCart();
+            break;
+        case "keep-order":
+            state.showCancelDialog = false;
+            renderCart();
+            break;
+        case "confirm-cancel":
+            state.showCancelDialog = false;
             state.cart = [];
+            state.draftCart = [];
             navigateTo("menu");
             showToast("Pedido cancelado");
+            break;
+        case "dismiss-cancel-dialog":
+            if (event.target === button) {
+                state.showCancelDialog = false;
+                renderCart();
+            }
             break;
         case "confirm":
             confirmOrder();
@@ -687,9 +720,14 @@ app.addEventListener("click", event => {
 });
 
 document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && state.showDiscardDialog) {
-        state.showDiscardDialog = false;
-        renderModify();
+    if (event.key === "Escape") {
+        if (state.showDiscardDialog) {
+            state.showDiscardDialog = false;
+            renderModify();
+        } else if (state.showCancelDialog) {
+            state.showCancelDialog = false;
+            renderCart();
+        }
     }
 });
 

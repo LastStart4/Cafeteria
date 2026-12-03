@@ -1042,6 +1042,13 @@ input:focus-visible {
     box-shadow: none;
 }
 
+.danger-button {
+    border-color: var(--ui-danger);
+    color: var(--ui-danger-text);
+    background: var(--ui-danger-bg);
+    box-shadow: none;
+}
+
 .modify-item {
     flex-wrap: wrap;
     padding: 14px 16px;
@@ -1171,6 +1178,31 @@ input:focus-visible {
     font-size: 22px;
 }
 
+.confirmed-items {
+    padding: 13px 20px;
+    border-bottom: 1px solid var(--ui-border);
+}
+
+.confirmed-items h3 {
+    margin: 0 0 8px;
+    color: var(--ui-text-muted);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.confirmed-items > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    font-size: 12px;
+}
+
+.confirmed-items > div > strong {
+    flex: 0 0 auto;
+}
+
 .status-badge {
     display: inline-flex;
     align-items: center;
@@ -1185,6 +1217,12 @@ input:focus-visible {
     border: 1px solid var(--ui-accent);
     color: var(--ui-warning-text);
     background: var(--ui-warning-bg);
+}
+
+.status-ready {
+    border: 1px solid var(--ui-success);
+    color: var(--ui-success-text);
+    background: var(--ui-success-bg);
 }
 
 .status-done {
@@ -1403,6 +1441,17 @@ input:focus-visible {
     display: flex;
     flex-direction: column;
     gap: 10px;
+}
+
+.demo-history-note {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 10px 20px;
+    color: var(--ui-warning-text);
+    background: var(--ui-warning-bg);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.45;
 }
 
 .history-card {

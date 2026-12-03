@@ -500,6 +500,124 @@ body {
     text-align: right;
 }
 
+.ds-evidence-note {
+    margin: -4px 0 16px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    color: var(--ui-warning-text);
+    background: var(--ui-warning-bg);
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.ds-flow-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.ds-feedback-card {
+    min-height: 118px;
+}
+
+.ds-toast-preview {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 12px;
+    border-radius: 12px;
+    color: var(--ui-on-primary);
+    background: var(--ui-primary);
+    box-shadow: var(--ui-shadow-primary);
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+}
+
+.ds-dialog-preview {
+    padding: 18px;
+    box-shadow: none;
+}
+
+.ds-dialog-preview h2 {
+    font-size: 21px;
+}
+
+.ds-dialog-preview > p {
+    margin-bottom: 14px;
+    font-size: 12px;
+}
+
+.ds-dialog-preview .dialog-actions {
+    gap: 7px;
+}
+
+.ds-dialog-preview .ds-demo-button {
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 11px;
+}
+
+.ds-tracking-card {
+    grid-column: 1 / -1;
+    align-items: stretch;
+}
+
+.ds-tracking-list {
+    width: 100%;
+    max-width: 600px;
+    align-self: center;
+    box-shadow: none;
+}
+
+.ds-change-grid {
+    display: grid;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.ds-change-card {
+    padding: 14px 16px;
+    border: 1px solid var(--ui-border);
+    border-radius: 14px;
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow);
+}
+
+.ds-change-card h3 {
+    margin: 0 0 10px;
+    font-size: 13px;
+}
+
+.ds-before-after {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.ds-before-after p {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    color: var(--ui-text-muted);
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.ds-before-after p strong {
+    color: var(--ui-primary);
+    font-size: 10px;
+    text-transform: uppercase;
+}
+
+@media (max-width: 620px) {
+    .ds-before-after {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+}
+
 @media (max-width: 900px) {
     .ds-layout {
         grid-template-columns: 190px minmax(0, 1fr);
@@ -576,8 +694,13 @@ body {
     .ds-component-grid,
     .ds-state-grid,
     .ds-surface-grid,
-    .ds-type-specimens {
+    .ds-type-specimens,
+    .ds-flow-grid {
         grid-template-columns: 1fr;
+    }
+
+    .ds-tracking-card {
+        grid-column: auto;
     }
 
     .ds-component-card {

@@ -1,0 +1,244 @@
+estadisticas:
+RESULTADOS DE LA ENCUESTA
+
+Gráficas circulares de porcentajes – Prototipo de cafetería universitaria
+Importante: Los resultados consolidados consideran 22 registros: 14 respuestas del archivo original y 8 respuestas simuladas añadidas como datos de ejemplo. Las 8 respuestas simuladas no corresponden a participantes reales. En las preguntas de escala, los valores fuera del rango de 1 a 5 se excluyeron del cálculo; por eso algunas preguntas tienen menos de 22 respuestas válidas.
+
+1. ¿Con qué frecuencia utilizas los servicios de una cafetería?
+
+• Total de respuestas válidas: 22
+
+Alternativa	Cantidad	Porcentaje
+Todos los días	8	36.4%
+Varias veces por semana	8	36.4%
+Una vez por semana	1	4.5%
+Ocasionalmente	3	13.6%
+Casi nunca	2	9.1%
+
+
+2. ¿Qué tan fácil fue encontrar los productos en el menú?
+
+• Total de respuestas válidas: 22
+
+Alternativa	Cantidad	Porcentaje
+1 – Muy difícil / Muy insatisfecho	1	4.5%
+2 – Difícil / Insatisfecho	0	0.0%
+3 – Regular	3	13.6%
+4 – Fácil / Satisfecho	8	36.4%
+5 – Muy fácil / Muy satisfecho	10	45.5%
+
+
+3. ¿Qué tan fácil fue seleccionar un producto y revisar sus detalles?
+
+• Total de respuestas válidas: 22
+
+Alternativa	Cantidad	Porcentaje
+1 – Muy difícil / Muy insatisfecho	1	4.5%
+2 – Difícil / Insatisfecho	0	0.0%
+3 – Regular	3	13.6%
+4 – Fácil / Satisfecho	6	27.3%
+5 – Muy fácil / Muy satisfecho	12	54.5%
+
+
+4. ¿Qué tan fácil fue agregar productos al carrito?
+
+• Total de respuestas válidas: 22
+
+Alternativa	Cantidad	Porcentaje
+1 – Muy difícil / Muy insatisfecho	1	4.5%
+2 – Difícil / Insatisfecho	0	0.0%
+3 – Regular	3	13.6%
+4 – Fácil / Satisfecho	6	27.3%
+5 – Muy fácil / Muy satisfecho	12	54.5%
+
+
+5. ¿Qué tan fácil fue modificar tu pedido antes de confirmarlo?
+
+• Total de respuestas válidas: 22
+
+Alternativa	Cantidad	Porcentaje
+1 – Muy difícil / Muy insatisfecho	1	4.5%
+2 – Difícil / Insatisfecho	1	4.5%
+3 – Regular	3	13.6%
+4 – Fácil / Satisfecho	4	18.2%
+5 – Muy fácil / Muy satisfecho	13	59.1%
+
+
+6. ¿Qué tan fácil fue completar la confirmación del pedido?
+
+• Total de respuestas válidas: 15
+
+Alternativa	Cantidad	Porcentaje
+1 – Muy difícil / Muy insatisfecho	1	6.7%
+2 – Difícil / Insatisfecho	0	0.0%
+3 – Regular	1	6.7%
+4 – Fácil / Satisfecho	6	40.0%
+5 – Muy fácil / Muy satisfecho	7	46.7%
+
+
+7. ¿Qué tan fácil fue comprender la información del estado del pedido?
+
+• Total de respuestas válidas: 16
+
+Alternativa	Cantidad	Porcentaje
+1 – Muy difícil / Muy insatisfecho	1	6.2%
+2 – Difícil / Insatisfecho	0	0.0%
+3 – Regular	1	6.2%
+4 – Fácil / Satisfecho	7	43.8%
+5 – Muy fácil / Muy satisfecho	7	43.8%
+
+
+8. En general, ¿qué tan satisfecho estás con el prototipo?
+
+• Total de respuestas válidas: 14
+
+Alternativa	Cantidad	Porcentaje
+1 – Muy difícil / Muy insatisfecho	1	7.1%
+2 – Difícil / Insatisfecho	0	0.0%
+3 – Regular	1	7.1%
+4 – Fácil / Satisfecho	4	28.6%
+5 – Muy fácil / Muy satisfecho	8	57.1%
+
+
+9. ¿Utilizarías un sistema como este para realizar pedidos en la cafetería universitaria?
+
+• Total de respuestas válidas: 22
+
+Alternativa	Cantidad	Porcentaje
+Sí	18	81.8%
+Tal vez	4	18.2%
+No	0	0.0%
+
+
+RUbrica:UTP | HERRAMIENTAS DE PROTOTIPADO
+Rúbrica del prototipo final
+Guía para estudiantes · Evidencias de las semanas 13, 14, 15 y 16 · Evaluación del Proyecto Final
+(PROY)
+4
+CRITERIOS
+5
+PUNTOS CADA UNO
+20
+PUNTAJE TOTAL
+PROY
+EVALUACIÓN GRUPAL
+¿Qué se evaluará? La versión final del prototipo y la capacidad del equipo para demostrar, con las evidencias
+ya trabajadas en sus guías, cómo lo probó, mejoró, documentó y presentó. No se solicita repetir todas las
+prácticas: se deben consolidar los resultados y mostrar su aplicación en el producto final.
+1. Funcionalidad, interacción e iteración (5 puntos)
+Referencia: guía de la semana 13.
+N.º
+1
+2
+3
+4
+5
+Indicador observable
+El flujo crítico es completo y navegable, desde el inicio hasta la finalización de la tarea.
+Las interacciones presentan acciones, respuestas del sistema, estados, mensajes de error y
+recuperación.
+Se muestra una comparación A/B para la misma tarea, con una variable principal de diseño
+modificada.
+Se documentan dos mejoras antes/después fundamentadas en los resultados de las
+pruebas.
+Se mantiene la coherencia del sistema de diseño y se reconocen la versión y los cambios
+realizados.
+Subtotal del criterio
+2. Evaluación de usabilidad y análisis de evidencias (5 puntos)
+Referencia: guías de las semanas 13 y 14.
+N.º
+1
+2
+3
+4
+5
+Indicador observable
+Se registran pruebas con usuarios externos; la prueba A/B de la semana 13 incluye al menos
+tres participantes.
+Se evidencia la ejecución de pruebas moderadas y no moderadas, con tareas y
+procedimientos definidos.
+Se reportan éxito, tiempos de tarea, errores, solicitudes de ayuda y facilidad de uso percibida.
+Se presentan tres hallazgos triangulados a partir de datos cuantitativos y observaciones
+cualitativas.
+Se priorizan problemas, se explicitan limitaciones y se justifican decisiones de mantener,
+ajustar o volver a probar.
+Subtotal del criterio
+Herramientas de Prototipado | Guía de referencia para estudiantes
+Máx.
+1
+1
+1
+1
+1
+5
+Página 1 de 2
+Máx.
+1
+1
+1
+1
+1
+5
+RÚBRICA | CONTINUACIÓN
+Documentación y sustentación
+3. Decisiones de diseño y entrega técnica (handoff) (5 puntos)
+Referencia: guía de la semana 15.
+N.º
+Indicador observable
+1
+2
+3
+4
+5
+Se explican al menos tres decisiones de diseño: problema, evidencia, alternativas y
+elección.
+Se adjuntan dos comparaciones antes/después y un registro de cambios de la versión
+final.
+Se delimita la funcionalidad y se documenta un recorrido ordenado de tres a cinco
+pantallas.
+Se especifican tokens/estilos, comportamientos e interacciones, y al menos tres
+componentes o estados.
+Se incluyen cinco criterios de aceptación verificables, asuntos pendientes y una mejora
+tras la revisión técnica.
+Subtotal del criterio
+4. Presentación profesional y demostración (5 puntos)
+Referencia: guía de la semana 16.
+N.º
+1
+2
+3
+4
+5
+Indicador observable
+Se identifica el público objetivo, el problema y la decisión o solicitud que orienta la
+presentación.
+Se presentan seis diapositivas: propósito, problema, evidencias, solución, mejoras y
+próximos pasos.
+La demostración dura 45 a 60 segundos y permite seguir el funcionamiento del flujo crítico.
+Las mejoras y los beneficios expuestos están sustentados en resultados reales y sus límites.
+El equipo cuenta con Plan B para la demostración y evidencia un ensayo con
+retroalimentación y mejora.
+Subtotal del criterio
+Cómo se asigna el puntaje
+1 punto: evidencia completa
+Máx.
+1
+1
+1
+1
+1
+5
+Máx.
+1
+1
+1
+1
+1
+5
+0,5 puntos: evidencia parcial
+0 puntos: sin evidencia
+verificable
+Carpeta de evidencias del equipo: (1) enlace navegable al prototipo; (2) pruebas A/B y de usabilidad, métricas y
+mejoras; (3) decisiones de diseño y handoff; (4) presentación de seis diapositivas, demo y Plan B. Total máximo: 20
+puntos.
+Nota: la evaluación grupal PROY es independiente de la Participación en clase (PA) individual.

@@ -21,6 +21,7 @@
                 <a href="#tipografia">Tipografía</a>
                 <a href="#botones">Botones</a>
                 <a href="#estados">Estados</a>
+                <a href="#flujos">Flujos y cambios</a>
                 <a href="#campos">Campos</a>
                 <a href="#superficies">Superficies</a>
             </nav>
@@ -30,11 +31,11 @@
         <main class="ds-main" id="inicio">
             <header class="ds-page-header">
                 <div>
-                    <p class="eyebrow">Sistema de diseño · v1.0</p>
+                    <p class="eyebrow">Sistema de diseño · v1.1</p>
                     <h1>Biblioteca visual</h1>
                     <p class="ds-intro">Tokens y componentes que dan forma a la experiencia de la cafetería universitaria.</p>
                 </div>
-                <span class="ds-version">UI KIT</span>
+                <span class="ds-version">UI KIT · v1.1</span>
             </header>
 
             <section class="ds-section" id="colores">
@@ -111,18 +112,93 @@
                         <span class="ds-type-meta">Estado del pedido</span>
                         <div class="ds-badge-row">
                             <span class="status-badge status-preparing">En preparación</span>
+                            <span class="status-badge status-ready">Listo para recoger</span>
                             <span class="status-badge status-done">Entregado</span>
                             <span class="status-badge status-cancelled">Cancelado</span>
                         </div>
                     </article>
                     <article class="ds-alert ds-alert-success"><strong>Pedido confirmado</strong><span>Te avisaremos cuando esté listo para retirar.</span></article>
                     <article class="ds-alert ds-alert-warning"><strong>Stock limitado</strong><span>Quedan pocas unidades de este producto.</span></article>
+                    <article class="ds-alert ds-alert-danger"><strong>Pedido cancelado</strong><span>El pedido se canceló y el carrito quedó vacío.</span></article>
+                </div>
+            </section>
+
+            <section class="ds-section" id="flujos">
+                <div class="ds-section-heading">
+                    <div><p class="eyebrow">05 · Iteración</p><h2>Interacciones y cambios</h2></div>
+                    <p>Patrones incorporados al flujo de pedido en la versión 1.1.</p>
+                </div>
+                <p class="ds-evidence-note"><strong>Contexto de evaluación:</strong> 18 de 22 registros calificaron como fácil o muy fácil agregar productos (81,8 %). El consolidado incluye 8 respuestas simuladas; no equivale a 22 participantes reales. La prueba A/B mantiene la misma tarea y solo cambia el mensaje. No se declara una variante ganadora sin resultados observados.</p>
+                <div class="ds-flow-grid">
+                    <article class="ds-component-card ds-feedback-card">
+                        <span class="ds-type-meta">Variante A · confirmación genérica</span>
+                        <div class="ds-toast-preview">Producto agregado al carrito</div>
+                    </article>
+                    <article class="ds-component-card ds-feedback-card">
+                        <span class="ds-type-meta">Variante B · confirmación personalizada</span>
+                        <div class="ds-toast-preview">✓ Café Americano agregado al carrito</div>
+                    </article>
+                    <article class="ds-component-card ds-dialog-card">
+                        <span class="ds-type-meta">Confirmación de cancelación</span>
+                        <div class="confirm-dialog ds-dialog-preview">
+                            <h2>¿Cancelar el pedido?</h2>
+                            <p>Se eliminarán los productos de tu carrito. Esta acción no se puede deshacer.</p>
+                            <div class="dialog-actions">
+                                <button class="action-button action-primary ds-demo-button" type="button">Seguir con mi pedido</button>
+                                <button class="action-button action-secondary danger-button ds-demo-button" type="button">Sí, cancelar pedido</button>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="ds-component-card ds-tracking-card">
+                        <span class="ds-type-meta">Seguimiento · cuatro etapas</span>
+                        <div class="tracking-list ds-tracking-list">
+                            <article class="tracking-step done">
+                                <div class="tracking-marker">✓</div>
+                                <div><div class="tracking-title"><strong>Pedido recibido</strong><span class="status-badge status-done">Completado</span></div><p>Orden registrada en el sistema.</p></div>
+                            </article>
+                            <article class="tracking-step current">
+                                <div class="tracking-marker">♨</div>
+                                <div><div class="tracking-title"><strong>En preparación</strong><span class="status-badge status-preparing">Actual</span></div><p>Preparación representada en el prototipo.</p></div>
+                            </article>
+                            <article class="tracking-step">
+                                <div class="tracking-marker">3</div>
+                                <div><div class="tracking-title"><strong>Listo para recoger</strong></div><p>El pedido está listo para retirarse.</p></div>
+                            </article>
+                            <article class="tracking-step">
+                                <div class="tracking-marker">4</div>
+                                <div><div class="tracking-title"><strong>Entregado</strong></div><p>Fin de la simulación del pedido.</p></div>
+                            </article>
+                        </div>
+                    </article>
+                </div>
+                <div class="ds-change-grid" aria-label="Comparaciones antes y después de la versión 1.1">
+                    <article class="ds-change-card">
+                        <h3>Agregar al carrito</h3>
+                        <div class="ds-before-after">
+                            <p><strong>Antes</strong><span>Tras agregar, el prototipo abría el carrito automáticamente a los 650 ms.</span></p>
+                            <p><strong>Ahora</strong><span>El menú permanece abierto, el contador se actualiza y aparece el mensaje A/B elegido.</span></p>
+                        </div>
+                    </article>
+                    <article class="ds-change-card">
+                        <h3>Cancelar pedido</h3>
+                        <div class="ds-before-after">
+                            <p><strong>Antes</strong><span>La acción vaciaba el carrito inmediatamente, sin pedir confirmación.</span></p>
+                            <p><strong>Ahora</strong><span>Un diálogo permite seguir con el pedido o confirmar su cancelación.</span></p>
+                        </div>
+                    </article>
+                    <article class="ds-change-card">
+                        <h3>Seguimiento</h3>
+                        <div class="ds-before-after">
+                            <p><strong>Antes</strong><span>Se mostraban cinco estados, incluido “Confirmado” como etapa separada.</span></p>
+                            <p><strong>Ahora</strong><span>Cuatro etapas claras resaltan lo completado y el estado actual.</span></p>
+                        </div>
+                    </article>
                 </div>
             </section>
 
             <section class="ds-section" id="campos">
                 <div class="ds-section-heading">
-                    <div><p class="eyebrow">05 · Componentes</p><h2>Campos y filtros</h2></div>
+                    <div><p class="eyebrow">06 · Componentes</p><h2>Campos y filtros</h2></div>
                     <p>Elementos de entrada presentados como referencia estática.</p>
                 </div>
                 <div class="ds-component-grid">
@@ -147,7 +223,7 @@
 
             <section class="ds-section" id="superficies">
                 <div class="ds-section-heading">
-                    <div><p class="eyebrow">06 · Componentes</p><h2>Superficies y tarjetas</h2></div>
+                    <div><p class="eyebrow">07 · Componentes</p><h2>Superficies y tarjetas</h2></div>
                     <p>Contenedores con bordes suaves, fondos claros y elevación sutil.</p>
                 </div>
                 <div class="ds-surface-grid">
