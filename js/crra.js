@@ -73,8 +73,11 @@ function icon(name, size = 20) {
     return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ""}</svg>`;
 }
 
-function showToast(message) {
+function showToast(message, type = "success") {
     toast.textContent = message;
+    toast.classList.remove("toast-warning", "toast-error");
+    if (type === "warning") toast.classList.add("toast-warning");
+    if (type === "error") toast.classList.add("toast-error");
     toast.classList.add("visible");
     clearTimeout(showToast.timeout);
     showToast.timeout = setTimeout(() => toast.classList.remove("visible"), 1800);
@@ -434,7 +437,6 @@ function renderHistory() {
     app.innerHTML = `
         <section class="standard-screen">
             ${screenHeader("Historial de Pedidos", "Mis pedidos", "menu")}
-            <p class="demo-history-note">Historial de demostración: los pedidos anteriores y sus estados son simulados.</p>
             <div class="scroll-content history-list">
                 ${orders.map(renderHistoryOrder).join("")}
             </div>
@@ -492,7 +494,7 @@ function addToCart() {
     const alreadyAdded = existing ? existing.quantity : 0;
     const amount = Math.min(state.detailQuantity, product.stock - alreadyAdded);
     if (amount < 1) {
-        showToast(`Solo quedan ${product.stock - alreadyAdded} unidades disponibles.`);
+        showToast(`Solo quedan ${product.stock - alreadyAdded} unidades disponibles.`, "warning");
         return;
     }
     if (existing) existing.quantity += amount;

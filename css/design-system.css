@@ -500,16 +500,6 @@ body {
     text-align: right;
 }
 
-.ds-evidence-note {
-    margin: -4px 0 16px;
-    padding: 12px 14px;
-    border-radius: 12px;
-    color: var(--ui-warning-text);
-    background: var(--ui-warning-bg);
-    font-size: 12px;
-    line-height: 1.55;
-}
-
 .ds-flow-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -533,6 +523,20 @@ body {
     font-size: 12px;
     font-weight: 800;
     text-align: center;
+}
+
+.ds-toast-preview.toast-warning {
+    border: 1px solid var(--ui-accent);
+    color: var(--ui-warning-text);
+    background: var(--ui-warning-bg);
+    box-shadow: none;
+}
+
+.ds-toast-preview.toast-error {
+    border: 1px solid var(--ui-danger);
+    color: var(--ui-danger-text);
+    background: var(--ui-danger-bg);
+    box-shadow: none;
 }
 
 .ds-dialog-preview {
