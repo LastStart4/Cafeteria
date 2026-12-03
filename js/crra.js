@@ -68,6 +68,9 @@ function icon(name, size = 20) {
         user: '<circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path>',
         back: '<path d="m15 18-6-6 6-6"></path><path d="M9 12h11"></path>',
         check: '<path d="m5 12 4 4L19 6"></path>',
+        warning: '<path d="M10.3 3.7a2 2 0 0 1 3.4 0l7.1 12.2A2 2 0 0 1 19.1 19H4.9a2 2 0 0 1-1.7-3.1Z"></path><path d="M12 9v4M12 16h.01"></path>',
+        error: '<circle cx="12" cy="12" r="9"></circle><path d="m9 9 6 6M15 9l-6 6"></path>',
+        info: '<circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path>',
         plus: '<path d="M12 5v14"></path><path d="M5 12h14"></path>',
         minus: '<path d="M5 12h14"></path>',
         trash: '<path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 14H6L5 6"></path><path d="M10 11v5M14 11v5"></path>',
@@ -77,13 +80,21 @@ function icon(name, size = 20) {
 }
 
 function showToast(message, type = "success") {
-    toast.textContent = message;
-    toast.classList.remove("toast-warning", "toast-error");
+    const iconName = type === "warning" ? "warning" : type === "error" ? "error" : "check";
+    toast.classList.remove("visible", "toast-success", "toast-warning", "toast-error");
+    void toast.offsetWidth;
+    toast.className = "toast";
+    toast.innerHTML = `
+        <span class="toast-icon">${icon(iconName, 18)}</span>
+        <span class="toast-message"></span>
+    `;
+    toast.querySelector(".toast-message").textContent = message;
+    if (type !== "warning" && type !== "error") toast.classList.add("toast-success");
     if (type === "warning") toast.classList.add("toast-warning");
     if (type === "error") toast.classList.add("toast-error");
     toast.classList.add("visible");
     clearTimeout(showToast.timeout);
-    showToast.timeout = setTimeout(() => toast.classList.remove("visible"), 1800);
+    showToast.timeout = setTimeout(() => toast.classList.remove("visible"), 2800);
 }
 
 function stockLevel(stock) {
@@ -542,7 +553,7 @@ function addToCart() {
     const variant = state.feedbackVariant;
     state.screen = "menu";
     renderMenu();
-    if (variant === "B") showToast(`✓ ${product.name} agregado al carrito`);
+    if (variant === "B") showToast(`${product.name} agregado al carrito`);
     else showToast("Producto agregado al carrito");
 }
 
