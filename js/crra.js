@@ -40,12 +40,11 @@ const state = {
     cart: [],
     draftCart: [],
     orderNumber: "",
-    trackingStep: 1,
     confirmedOrders: [],
     confirming: false,
     expandedOrder: null,
-    showStatus: false,
-    showCancelDialog: false
+    showCancelDialog: false,
+    dialogReturnAction: null
 };
 
 const money = amount => `S/ ${amount.toFixed(2)}`;
@@ -158,7 +157,7 @@ function renderMenu() {
                 <div class="menu-heading">
                     <div>
                         <p class="eyebrow">Bienvenido a</p>
-                        <h1>Cafetería</h1>
+                        <h1 tabindex="-1">Cafetería</h1>
                     </div>
                     <nav class="menu-icons" aria-label="Navegación">
                         <button type="button" data-action="account" aria-label="Abrir mi cuenta">${icon("user")}</button>
@@ -298,9 +297,9 @@ function renderModify() {
 function renderDiscardDialog() {
     return `
         <div class="dialog-backdrop" data-action="dismiss-dialog">
-            <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title">
+            <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="dialog-title" aria-describedby="dialog-description">
                 <h2 id="dialog-title">Cambios sin guardar</h2>
-                <p>Modificaste productos o cantidades. Puedes continuar editando o descartar los cambios realizados.</p>
+                <p id="dialog-description">Modificaste productos o cantidades. Puedes continuar editando o descartar los cambios realizados.</p>
                 <div class="dialog-actions">
                     ${primaryButton("Continuar editando", "continue-editing")}
                     ${primaryButton("Descartar cambios", "discard-changes", { secondary: true })}
@@ -312,9 +311,9 @@ function renderDiscardDialog() {
 function renderCancelDialog() {
     return `
         <div class="dialog-backdrop" data-action="dismiss-cancel-dialog">
-            <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="cancel-dialog-title">
+            <section class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="cancel-dialog-title" aria-describedby="cancel-dialog-description">
                 <h2 id="cancel-dialog-title">¿Cancelar el pedido?</h2>
-                <p>Se eliminarán los productos de tu carrito. Esta acción no se puede deshacer.</p>
+                <p id="cancel-dialog-description">Se eliminarán los productos de tu carrito. Esta acción no se puede deshacer.</p>
                 <div class="dialog-actions">
                     ${primaryButton("Seguir con mi pedido", "keep-order")}
                     ${primaryButton("Sí, cancelar pedido", "confirm-cancel", { secondary: true, extraClass: "danger-button" })}
@@ -433,7 +432,7 @@ function renderPickupCard(order) {
 
 function renderHistory() {
     const orders = [
-        ...state.confirmedOrders.map(order => ({ ...order, isActive: order.number === state.orderNumber })),
+        ...state.confirmedOrders.map(order => ({ ...order, isActive: order.number === state.orderNumber, isConfirmed: true })),
         ...historyOrders.map(order => ({ ...order, isActive: false }))
     ];
     app.innerHTML = `
@@ -461,11 +460,11 @@ function renderHistoryOrder(order) {
             ${expanded ? `<div class="history-detail">
                 <h3>Productos</h3>
                 ${order.items.map(item => `<p>• ${item.quantity > 1 ? `${item.quantity} × ` : ""}${getProduct(item.id).name}</p>`).join("")}
-                ${order.isActive && order.step >= pickupReadyStep ? `<p class="pickup-history">Código de retiro: ${pickupCode(order.number)}</p>` : ""}
+                ${order.isConfirmed && order.step >= pickupReadyStep ? `<p class="pickup-history">Código de retiro: ${pickupCode(order.number)}</p>` : ""}
                 <h3>Progreso</h3>
                 <div class="mini-progress">${trackingSteps.map((step, index) => `<span class="${order.status !== "Cancelado" && index <= order.step ? "done" : ""}">${step.split(" ")[0]}</span>`).join("")}</div>
                 ${order.status === "Cancelado" ? '<p class="cancelled-note">✕ Pedido cancelado</p>' : ""}
-                ${order.isActive && order.status !== "Entregado" ? `<button class="text-button" type="button" data-action="open-tracking">Ver seguimiento</button>` : ""}
+                ${order.isConfirmed && !["Entregado", "Cancelado"].includes(order.status) ? `<button class="text-button" type="button" data-action="open-tracking" data-id="${order.number}">Ver seguimiento</button>` : ""}
             </div>` : ""}
         </article>`;
 }
@@ -488,6 +487,19 @@ function render() {
 function navigateTo(screen) {
     state.screen = screen;
     render();
+}
+
+function focusDialog() {
+    const firstButton = app.querySelector('[role="alertdialog"] button:not(:disabled)');
+    if (firstButton) firstButton.focus();
+}
+
+function restoreDialogFocus(fallbackAction) {
+    const previousAction = state.dialogReturnAction;
+    state.dialogReturnAction = null;
+    const target = (previousAction && app.querySelector(`[data-action="${previousAction}"]`)) ||
+        (fallbackAction && app.querySelector(`[data-action="${fallbackAction}"]`));
+    if (target) target.focus();
 }
 
 function addToCart() {
@@ -533,7 +545,6 @@ function confirmOrder() {
         };
         state.confirmedOrders.unshift(order);
         state.orderNumber = order.number;
-        state.trackingStep = 1;
         state.cart = [];
         state.confirming = false;
         navigateTo("confirmation");
@@ -549,10 +560,9 @@ function changeItemQuantity(items, id, amount, max) {
 function updateOrderStep() {
     const order = currentOrder();
     if (!order) return;
-    const next = Math.min(4, order.step + 1);
+    const next = Math.min(deliveredStep, order.step + 1);
     order.step = next;
-    order.status = next >= 3 ? "Entregado" : next === 2 ? "Listo para recoger" : "En preparación";
-    state.trackingStep = next;
+    order.status = next >= deliveredStep ? "Entregado" : next >= pickupReadyStep ? "Listo para recoger" : "En preparación";
     renderTracking();
 }
 
@@ -647,8 +657,10 @@ app.addEventListener("click", event => {
         case "modify-back":
         case "back-to-cart":
             if (state.screen === "modify" && JSON.stringify(state.cart) !== JSON.stringify(state.draftCart)) {
+                state.dialogReturnAction = action;
                 state.showDiscardDialog = true;
                 renderModify();
+                focusDialog();
             } else {
                 state.showDiscardDialog = false;
                 navigateTo("cart");
@@ -657,16 +669,19 @@ app.addEventListener("click", event => {
         case "continue-editing":
             state.showDiscardDialog = false;
             renderModify();
+            restoreDialogFocus();
             break;
         case "discard-changes":
             state.showDiscardDialog = false;
             state.draftCart = [];
             navigateTo("cart");
+            restoreDialogFocus("modify");
             break;
         case "dismiss-dialog":
             if (event.target === button) {
                 state.showDiscardDialog = false;
                 renderModify();
+                restoreDialogFocus();
             }
             break;
         case "save-modifications":
@@ -677,24 +692,30 @@ app.addEventListener("click", event => {
             showToast("Cambios guardados en el pedido");
             break;
         case "cancel":
+            state.dialogReturnAction = action;
             state.showCancelDialog = true;
             renderCart();
+            focusDialog();
             break;
         case "keep-order":
             state.showCancelDialog = false;
             renderCart();
+            restoreDialogFocus();
             break;
         case "confirm-cancel":
             state.showCancelDialog = false;
+            state.dialogReturnAction = null;
             state.cart = [];
             state.draftCart = [];
             navigateTo("menu");
+            app.querySelector(".menu-heading h1").focus();
             showToast("Pedido cancelado");
             break;
         case "dismiss-cancel-dialog":
             if (event.target === button) {
                 state.showCancelDialog = false;
                 renderCart();
+                restoreDialogFocus();
             }
             break;
         case "confirm":
@@ -707,8 +728,6 @@ app.addEventListener("click", event => {
             updateOrderStep();
             break;
         case "reset":
-            state.cart = [];
-            state.orderNumber = "";
             navigateTo("menu");
             break;
         case "history-detail":
@@ -716,6 +735,7 @@ app.addEventListener("click", event => {
             renderHistory();
             break;
         case "open-tracking":
+            state.orderNumber = button.dataset.id;
             navigateTo("tracking");
             break;
         default:
@@ -724,13 +744,34 @@ app.addEventListener("click", event => {
 });
 
 document.addEventListener("keydown", event => {
+    const dialog = app.querySelector('[role="alertdialog"]');
+    if (event.key === "Tab" && dialog) {
+        const buttons = Array.from(dialog.querySelectorAll("button:not(:disabled)"));
+        if (!buttons.length) return;
+        const firstButton = buttons[0];
+        const lastButton = buttons[buttons.length - 1];
+        if (!dialog.contains(document.activeElement)) {
+            event.preventDefault();
+            firstButton.focus();
+        } else if (event.shiftKey && document.activeElement === firstButton) {
+            event.preventDefault();
+            lastButton.focus();
+        } else if (!event.shiftKey && document.activeElement === lastButton) {
+            event.preventDefault();
+            firstButton.focus();
+        }
+        return;
+    }
+
     if (event.key === "Escape") {
         if (state.showDiscardDialog) {
             state.showDiscardDialog = false;
             renderModify();
+            restoreDialogFocus();
         } else if (state.showCancelDialog) {
             state.showCancelDialog = false;
             renderCart();
+            restoreDialogFocus();
         }
     }
 });
