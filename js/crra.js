@@ -44,6 +44,7 @@ const state = {
     confirming: false,
     expandedOrder: null,
     showCancelDialog: false,
+    showDiscardDialog: false,
     dialogReturnAction: null
 };
 
@@ -287,7 +288,7 @@ function renderModify() {
                 ${state.draftCart.length ? `<section class="total-card"><span>Nuevo total</span><strong>${money(total)}</strong></section>` : ""}
             </div>
             <footer class="screen-actions">
-                ${primaryButton("Guardar cambios", "save-modifications")}
+                ${primaryButton("Guardar cambios", "save-modifications", { disabled: !state.draftCart.length })}
                 ${primaryButton("Volver al pedido", "back-to-cart", { secondary: true })}
             </footer>
             ${state.showDiscardDialog ? renderDiscardDialog() : ""}
@@ -403,7 +404,7 @@ function renderTrackingStep(step, index, currentStep) {
         "Orden registrada en el sistema",
         "Preparación representada en el prototipo",
         "Pedido listo para recoger",
-        "Fin de la simulación del pedido"
+        "Pedido retirado durante la simulación"
     ];
     return `
         <article class="tracking-step ${done ? "done" : ""} ${current ? "current" : ""}">
@@ -424,8 +425,7 @@ function renderPickupCard(order) {
             <p>Pedido #${order.number}</p>
             <div class="qr-placeholder" role="img" aria-label="QR ilustrativo, no escaneable">${Array.from({ length: 49 }, (_, index) => `<i class="${(index * 17 + Number(order.number) + index * 3) % 5 < 2 ? "dark" : ""}"></i>`).join("")}</div>
             <span class="qr-caption">QR ilustrativo · No escaneable</span>
-            <span class="pickup-label">Código de retiro</span>
-            <strong class="pickup-code">${pickupCode(order.number)}</strong>
+            ${order.step === pickupReadyStep ? `<span class="pickup-label">Código de retiro</span><strong class="pickup-code">${pickupCode(order.number)}</strong>` : ""}
             <p>Representación visual para la prueba del flujo de retiro.</p>
         </section>`;
 }
@@ -460,7 +460,7 @@ function renderHistoryOrder(order) {
             ${expanded ? `<div class="history-detail">
                 <h3>Productos</h3>
                 ${order.items.map(item => `<p>• ${item.quantity > 1 ? `${item.quantity} × ` : ""}${getProduct(item.id).name}</p>`).join("")}
-                ${order.isConfirmed && order.step >= pickupReadyStep ? `<p class="pickup-history">Código de retiro: ${pickupCode(order.number)}</p>` : ""}
+                ${order.isConfirmed && order.step === pickupReadyStep ? `<p class="pickup-history">Código de retiro: ${pickupCode(order.number)}</p>` : ""}
                 <h3>Progreso</h3>
                 <div class="mini-progress">${trackingSteps.map((step, index) => `<span class="${order.status !== "Cancelado" && index <= order.step ? "done" : ""}">${step.split(" ")[0]}</span>`).join("")}</div>
                 ${order.status === "Cancelado" ? '<p class="cancelled-note">✕ Pedido cancelado</p>' : ""}
