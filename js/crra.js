@@ -24,6 +24,8 @@ const historyOrders = [
 
 const categories = ["Todos", "Bebidas", "Snacks", "Postres"];
 const trackingSteps = ["Pedido recibido", "En preparación", "Listo para recoger", "Entregado"];
+const pickupReadyStep = trackingSteps.indexOf("Listo para recoger");
+const deliveredStep = trackingSteps.indexOf("Entregado");
 const app = document.getElementById("app");
 const toast = document.getElementById("toast");
 const state = {
@@ -383,7 +385,7 @@ function renderTracking() {
                 <div class="tracking-list">
                     ${trackingSteps.map((step, index) => renderTrackingStep(step, index, order.step)).join("")}
                 </div>
-                ${order.step >= 3 ? renderPickupCard(order) : ""}
+                ${order.step >= pickupReadyStep ? renderPickupCard(order) : ""}
             </div>
             <footer class="screen-actions">
                 ${order.step < trackingSteps.length - 1
@@ -415,7 +417,7 @@ function renderTrackingStep(step, index, currentStep) {
 }
 
 function renderPickupCard(order) {
-    const delivered = order.step >= 4;
+    const delivered = order.step >= deliveredStep;
     return `
         <section class="pickup-card">
             <span class="status-badge status-done">${delivered ? "PEDIDO ENTREGADO" : "LISTO PARA RETIRAR"}</span>
@@ -459,7 +461,7 @@ function renderHistoryOrder(order) {
             ${expanded ? `<div class="history-detail">
                 <h3>Productos</h3>
                 ${order.items.map(item => `<p>• ${item.quantity > 1 ? `${item.quantity} × ` : ""}${getProduct(item.id).name}</p>`).join("")}
-                ${order.isActive && order.step >= 3 ? `<p class="pickup-history">Código de retiro: ${pickupCode(order.number)}</p>` : ""}
+                ${order.isActive && order.step >= pickupReadyStep ? `<p class="pickup-history">Código de retiro: ${pickupCode(order.number)}</p>` : ""}
                 <h3>Progreso</h3>
                 <div class="mini-progress">${trackingSteps.map((step, index) => `<span class="${order.status !== "Cancelado" && index <= order.step ? "done" : ""}">${step.split(" ")[0]}</span>`).join("")}</div>
                 ${order.status === "Cancelado" ? '<p class="cancelled-note">✕ Pedido cancelado</p>' : ""}
